@@ -54,18 +54,18 @@ export function initDb() {
     );
   `);
 
-  const email = process.env.ADMIN_EMAIL;
-  const password = process.env.ADMIN_PASSWORD;
+  const adminEmail = process.env.ADMIN_EMAIL || process.env.ADMIN_USERNAME;
+  const adminPassword = process.env.ADMIN_PASSWORD;
 
-  if (email && password) {
+  if (adminEmail && adminPassword) {
     const existingAdmin = db.prepare(
       "SELECT id FROM admins WHERE email = ?"
-    ).get(email);
+    ).get(adminEmail);
 
     if (!existingAdmin) {
       db.prepare(
         "INSERT INTO admins (email, password_hash) VALUES (?, ?)"
-      ).run(email, bcrypt.hashSync(password, 10));
+      ).run(adminEmail, bcrypt.hashSync(adminPassword, 10));
     }
   }
 }
