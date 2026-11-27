@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PetHaven — Adopt a Loving Pet</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">🐾 PetHaven</a>
+
+      <nav>
+        <a href="#pets">Pets</a>
+        <a href="#booking">Book</a>
+        <a href="/track">Track Booking</a>
+        <a
+          href="https://petstraining.onrender.com"
+          target="_blank"
+          rel="noopener"
+        >
+          Pet Care & Training
+        </a>
+        <a href="/admin">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Find a loving pet and book a safe delivery</h1>
+        <p>
+          Browse available pets, submit a booking, send your Binance payment, and
+          track your booking using your Booking Reference number.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="#pets" class="button">Browse Pets</a>
+          <a
+            href="https://petstraining.onrender.com"
+            target="_blank"
+            rel="noopener"
+            class="button outline"
+          >
+            Pet Care & Training
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="pet-care" class="section care-section">
+      <div class="container care-inner">
+        <div>
+          <h2>Pet Care & Training</h2>
+          <p>
+            Give your pet the best start with professional care, training guidance,
+            and helpful resources. Visit our Pet Care & Training website to learn more.
+          </p>
+
+          <a
+            href="https://petstraining.onrender.com"
+            target="_blank"
+            rel="noopener"
+            class="button"
+          >
+            Visit Pet Care & Training
+          </a>
+        </div>
+
+        <div class="care-card">
+          <span>🐾</span>
+          <h3>Training Support</h3>
+          <p>Help your pet learn good habits and build a strong bond with you.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pets" class="section">
+      <div class="container">
+        <h2>Available Pets</h2>
+        <div id="pets-grid" class="pets-grid"></div>
+      </div>
+    </section>
+
+    <section id="booking" class="section booking-section">
+      <div class="container">
+        <h2>Book a Pet</h2>
+
+        <div class="payment-guide">
+          <h3>How to Pay with Binance</h3>
+          <ol>
+            <li>Choose a pet and complete the booking form below.</li>
+            <li>After submitting, save your <strong>Booking Reference number</strong>.</li>
+            <li>Open Binance and send the exact pet price to the official PetHaven Binance UID below.</li>
+            <li>Copy your Binance <strong>Transaction ID</strong> or <strong>Order ID</strong>.</li>
+            <li>Enter your Binance UID and Transaction/Order ID in the booking form before submitting.</li>
+            <li>Wait for PetHaven to manually verify your payment.</li>
+            <li>Track your booking anytime using your Booking Reference number.</li>
+          </ol>
+
+          <p class="payment-detail">
+            Official PetHaven Binance UID: <strong>1274520268</strong>
+          </p>
+
+          <p class="muted">
+            Payment verification is manual. Send payment only to the official PetHaven Binance UID above.
+          </p>
+        </div>
+
+        <form id="booking-form" class="booking-form">
+          <input type="hidden" id="pet-id" name="petId" required>
+
+          <label for="pet-name">Selected Pet</label>
+          <input type="text" id="pet-name" readonly placeholder="Choose a pet above">
+
+          <label for="customer-name">Full Name</label>
+          <input type="text" id="customer-name" name="customerName" required>
+
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" required>
+
+          <label for="address">Delivery Address</label>
+          <input type="text" id="address" name="address" required>
+
+          <div class="form-row">
+            <div>
+              <label for="city">City</label>
+              <input type="text" id="city" name="city" required>
+            </div>
+            <div>
+              <label for="state">State</label>
+              <input type="text" id="state" name="state" required>
+            </div>
+            <div>
+              <label for="zip">ZIP Code</label>
+              <input type="text" id="zip" name="zip" required>
+            </div>
+          </div>
+
+          <label for="delivery-date">Preferred Delivery Date</label>
+          <input type="date" id="delivery-date" name="deliveryDate" required>
+
+          <label for="customer-binance-uid">Your Binance UID</label>
+          <input type="text" id="customer-binance-uid" name="customerBinanceUid" required>
+
+          <label for="binance-tx-id">Binance Transaction / Order ID</label>
+          <input type="text" id="binance-tx-id" name="binanceTxId" required>
+
+          <button type="submit" class="button full-width">Submit Booking</button>
+
+          <p id="booking-message" class="message"></p>
+        </form>
+
+        <div id="booking-success" class="booking-success hidden">
+          <h3>Booking Submitted</h3>
+          <p>Your Booking Reference number is:</p>
+          <p id="booking-reference" class="booking-reference"></p>
+
+          <h3>Send Your Binance Payment</h3>
+          <p>Send the exact amount to this official PetHaven Binance UID:</p>
+          <p class="payment-detail">
+            Official PetHaven Binance UID: <strong>1274520268</strong>
+          </p>
+
+          <p>
+            After sending payment, your booking will be marked as
+            <strong>Pending Verification</strong>. PetHaven will manually confirm the payment.
+          </p>
+
+          <a href="/track" class="button">Track My Booking</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© PetHaven. All pets deserve a loving home.</p>
+      <p>
+        <a href="/track">Track Booking</a>
+        <a
+          href="https://petstraining.onrender.com"
+          target="_blank"
+          rel="noopener"
+        >
+          Pet Care & Training
+        </a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

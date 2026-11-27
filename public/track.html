@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Booking — PetHaven</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">🐾 PetHaven</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/#booking">Book a Pet</a>
+        <a href="/admin">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="track-section">
+      <h1>Track Your Booking</h1>
+      <p class="muted">Enter the Booking Reference number you received after submitting your booking.</p>
+
+      <form id="track-form" class="track-form">
+        <label for="booking-reference-input">Booking Reference Number</label>
+        <input
+          type="number"
+          id="booking-reference-input"
+          placeholder="For example: 12"
+          required
+        >
+
+        <button type="submit" class="button full-width">Track Booking</button>
+
+        <p id="track-message" class="message"></p>
+      </form>
+
+      <div id="booking-result" class="booking-result hidden">
+        <h2>Booking Details</h2>
+
+        <div class="booking-result-card">
+          <img id="result-photo" alt="Pet photo">
+
+          <div>
+            <h3 id="result-pet-name"></h3>
+            <p id="result-breed"></p>
+            <p><strong>Booking Reference:</strong> <span id="result-reference"></span></p>
+            <p><strong>Customer:</strong> <span id="result-customer"></span></p>
+            <p><strong>Delivery Date:</strong> <span id="result-delivery-date"></span></p>
+            <p><strong>Amount:</strong> <span id="result-amount"></span></p>
+            <p><strong>Payment Status:</strong> <span id="result-status" class="status"></span></p>
+          </div>
+        </div>
+
+        <div class="payment-guide">
+          <h3>Binance Payment Instructions</h3>
+          <p>Send the exact amount shown above to the official PetHaven Binance UID:</p>
+          <p class="payment-detail">
+            Official PetHaven Binance UID: <strong>1274520268</strong>
+          </p>
+
+          <p>After sending payment, your booking will remain <strong>Pending Verification</strong> until PetHaven manually confirms it.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© PetHaven. All pets deserve a loving home.</p>
+    </div>
+  </footer>
+
+  <script src="/track.js"></script>
+</body>
+</html>
