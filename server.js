@@ -14,6 +14,8 @@ dotenv.config();
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+app.set("trust proxy", 1);
+
 initDb();
 
 app.use(express.json());
@@ -27,7 +29,8 @@ app.use(
     cookie: {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production"
+      secure: true,
+      maxAge: 24 * 60 * 60 * 1000
     }
   })
 );
