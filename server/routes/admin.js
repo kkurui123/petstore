@@ -20,12 +20,32 @@ const upload = multer({
   }
 });
 
+function adminTableHasUsername() {
+  const columns = db.prepare("PRAGMA table_info(admins)").all();
+  return columns.some((column) => column.name === "username");
+}
+
 router.post("/login", (req, res) => {
   const { email, password } = req.body;
+  const loginValue = email ? String(email).trim() : "";
 
-  const admin = db.prepare(
-    "SELECT * FROM admins WHERE email = ?"
-  ).get(email);
+  if (!loginValue || !password) {
+    return res.status(400).json({
+      error: "Email or username and password are required."
+    });
+  }
+
+  let admin;
+
+  if (adminTableHasUsername()) {
+    admin = db.prepare(
+      "SELECT * FROM admins WHERE email = ? OR username = ?"
+    ).get(loginValue, loginValue);
+  } else {
+    admin = db.prepare(
+      "SELECT * FROM admins WHERE email = ?"
+    ).get(loginValue);
+  }
 
   if (!admin || !bcrypt.compareSync(password, admin.password_hash)) {
     return res.status(401).json({

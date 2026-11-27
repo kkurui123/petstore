@@ -10,6 +10,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="logo">🐾 PetHaven Admin</a>
+
       <nav>
         <a href="/">View Site</a>
         <button id="logout-button" class="button small hidden">Logout</button>
@@ -22,8 +23,8 @@
       <h1>Admin Login</h1>
 
       <form id="login-form">
-        <label for="admin-email">Email</label>
-        <input type="email" id="admin-email" required>
+        <label for="admin-email">Admin Email or Username</label>
+        <input type="text" id="admin-email" required>
 
         <label for="admin-password">Password</label>
         <input type="password" id="admin-password" required>
@@ -77,7 +78,9 @@
             required
           >
 
-          <p class="muted">You can select up to 10 photos. Hold `Ctrl` while clicking photos to select more than one.</p>
+          <p class="muted">
+            You can select up to 10 photos. Hold `Ctrl` while clicking photos to select more than one.
+          </p>
 
           <button type="submit" class="button full-width">Add Pet</button>
 

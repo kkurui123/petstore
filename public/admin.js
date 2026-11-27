@@ -44,7 +44,7 @@ loginForm.addEventListener("submit", async (event) => {
   loginMessage.textContent = "";
   loginMessage.className = "message";
 
-  const email = document.getElementById("admin-email").value;
+  const email = document.getElementById("admin-email").value.trim();
   const password = document.getElementById("admin-password").value;
 
   try {
