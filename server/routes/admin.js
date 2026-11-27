@@ -2,6 +2,7 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import multer from "multer";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from "url";
 import { db } from "../db.js";
 import { requireAdmin } from "../middleware/auth.js";
@@ -9,8 +10,12 @@ import { requireAdmin } from "../middleware/auth.js";
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const uploadDirectory = path.join(__dirname, "../../uploads/pets");
+
+fs.mkdirSync(uploadDirectory, { recursive: true });
+
 const upload = multer({
-  dest: path.join(__dirname, "../../uploads/pets"),
+  dest: uploadDirectory,
   limits: {
     fileSize: 5 * 1024 * 1024,
     files: 10
@@ -19,11 +24,6 @@ const upload = multer({
     callback(null, /^image\/(jpeg|png|webp)$/.test(file.mimetype));
   }
 });
-
-function adminTableHasUsername() {
-  const columns = db.prepare("PRAGMA table_info(admins)").all();
-  return columns.some((column) => column.name === "username");
-}
 
 router.post("/login", (req, res) => {
   const { email, password } = req.body;
@@ -35,17 +35,9 @@ router.post("/login", (req, res) => {
     });
   }
 
-  let admin;
-
-  if (adminTableHasUsername()) {
-    admin = db.prepare(
-      "SELECT * FROM admins WHERE email = ? OR username = ?"
-    ).get(loginValue, loginValue);
-  } else {
-    admin = db.prepare(
-      "SELECT * FROM admins WHERE email = ?"
-    ).get(loginValue);
-  }
+  const admin = db.prepare(
+    "SELECT * FROM admins WHERE email = ?"
+  ).get(loginValue);
 
   if (!admin || !bcrypt.compareSync(password, admin.password_hash)) {
     return res.status(401).json({
