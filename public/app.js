@@ -9,22 +9,43 @@ const petNameInput = document.getElementById("pet-name");
 let pets = [];
 
 function formatPrice(cents) {
-  return `$${(cents / 100).toFixed(2)}`;
+  return `$${(Number(cents) / 100).toFixed(2)}`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function getPhotos(photo) {
-  return photo.split(",").filter(Boolean);
+  return String(photo || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function photoUrl(photo) {
+  if (/^https?:\/\//i.test(photo)) {
+    return photo;
+  }
+  return `/${photo.replace(/^\/+/, "")}`;
 }
 
 function createGallery(pet) {
   const photos = getPhotos(pet.photo);
-  const mainPhoto = photos[0];
-
   const gallery = document.createElement("div");
   gallery.className = "pet-gallery";
 
+  if (photos.length === 0) {
+    return gallery;
+  }
+
   const mainImage = document.createElement("img");
-  mainImage.src = `/${mainPhoto}`;
+  mainImage.src = photoUrl(photos[0]);
   mainImage.alt = pet.name;
   mainImage.className = "pet-main-photo";
 
@@ -40,12 +61,12 @@ function createGallery(pet) {
 
     photos.forEach((photo, index) => {
       const thumbnail = document.createElement("img");
-      thumbnail.src = `/${photo}`;
+      thumbnail.src = photoUrl(photo);
       thumbnail.alt = `${pet.name} photo ${index + 1}`;
       thumbnail.className = "pet-thumbnail";
 
       thumbnail.addEventListener("click", () => {
-        mainImage.src = `/${photo}`;
+        mainImage.src = photoUrl(photo);
         openPhotoViewer(photos, index, pet.name);
       });
 
@@ -63,7 +84,7 @@ function openPhotoViewer(photos, startIndex, petName) {
   viewer.className = "photo-viewer";
 
   const image = document.createElement("img");
-  image.src = `/${photos[startIndex]}`;
+  image.src = photoUrl(photos[startIndex]);
   image.alt = petName;
 
   const closeButton = document.createElement("button");
@@ -81,7 +102,7 @@ function openPhotoViewer(photos, startIndex, petName) {
   let currentIndex = startIndex;
 
   function updateImage() {
-    image.src = `/${photos[currentIndex]}`;
+    image.src = photoUrl(photos[currentIndex]);
   }
 
   prevButton.addEventListener("click", () => {
@@ -119,7 +140,7 @@ async function loadPets() {
 
     petsGrid.innerHTML = "";
 
-    if (pets.length === 0) {
+    if (!Array.isArray(pets) || pets.length === 0) {
       petsGrid.innerHTML = "<p>No pets are currently available.</p>";
       return;
     }
@@ -135,13 +156,13 @@ async function loadPets() {
       info.className = "pet-info";
 
       info.innerHTML = `
-        <h3>${pet.name}</h3>
-        <p class="pet-type">${pet.type} • ${pet.breed}</p>
-        <p class="pet-details">Age: ${pet.age} • Training: ${pet.training}</p>
+        <h3>${escapeHtml(pet.name)}</h3>
+        <p class="pet-type">${escapeHtml(pet.type)} • ${escapeHtml(pet.breed)}</p>
+        <p class="pet-details">Age: ${escapeHtml(pet.age)} • Training: ${escapeHtml(pet.training)}</p>
         <p class="pet-details">${photos.length} photo${photos.length === 1 ? "" : "s"} available</p>
-        <p class="pet-description">${pet.description}</p>
+        <p class="pet-description">${escapeHtml(pet.description)}</p>
         <p class="price">${formatPrice(pet.price_cents)}</p>
-        <button class="button" data-id="${pet.id}">Book This Pet</button>
+        <button class="button" data-id="${Number(pet.id)}">Book This Pet</button>
       `;
 
       card.appendChild(createGallery(pet));
