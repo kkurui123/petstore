@@ -14,11 +14,46 @@ const petsTab = document.getElementById("pets-tab");
 const bookingsTab = document.getElementById("bookings-tab");
 
 function formatPrice(cents) {
-  return `$${(cents / 100).toFixed(2)}`;
+  const amount = Number(cents || 0) / 100;
+  return `$${amount.toFixed(2)}`;
 }
 
-function getFirstPhoto(photo) {
-  return photo.split(",")[0];
+function getPhotoField(pet) {
+  return pet.photos || pet.photo || "";
+}
+
+function getPhotoList(pet) {
+  const raw = getPhotoField(pet);
+
+  if (Array.isArray(raw)) {
+    return raw.filter(Boolean);
+  }
+
+  return String(raw)
+    .split(",")
+    .map((photo) => photo.trim())
+    .filter(Boolean);
+}
+
+function getPhotoUrl(photo) {
+  if (!photo) {
+    return "";
+  }
+
+  if (photo.startsWith("http://") || photo.startsWith("https://")) {
+    return photo;
+  }
+
+  return `/${photo}`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }
 
 async function checkLogin() {
@@ -26,16 +61,20 @@ async function checkLogin() {
     const response = await fetch("/api/admin/pets");
 
     if (response.ok) {
-      loginSection.classList.add("hidden");
-      dashboardSection.classList.remove("hidden");
-      logoutButton.classList.remove("hidden");
-
-      loadPets();
-      loadBookings();
+      showDashboard();
     }
   } catch (error) {
     // Stay on login screen
   }
+}
+
+function showDashboard() {
+  loginSection.classList.add("hidden");
+  dashboardSection.classList.remove("hidden");
+  logoutButton.classList.remove("hidden");
+
+  loadPets();
+  loadBookings();
 }
 
 loginForm.addEventListener("submit", async (event) => {
@@ -67,12 +106,7 @@ loginForm.addEventListener("submit", async (event) => {
       return;
     }
 
-    loginSection.classList.add("hidden");
-    dashboardSection.classList.remove("hidden");
-    logoutButton.classList.remove("hidden");
-
-    loadPets();
-    loadBookings();
+    showDashboard();
   } catch (error) {
     loginMessage.textContent = "Network error. Please try again.";
     loginMessage.classList.add("error");
@@ -116,18 +150,28 @@ petForm.addEventListener("submit", async (event) => {
     return;
   }
 
+  if (photoInput.files.length > 10) {
+    petMessage.textContent = "Please select up to 10 photos.";
+    petMessage.classList.add("error");
+    return;
+  }
+
   const formData = new FormData();
-  formData.append("name", document.getElementById("pet-name").value);
-  formData.append("type", document.getElementById("pet-type").value);
-  formData.append("breed", document.getElementById("pet-breed").value);
-  formData.append("age", document.getElementById("pet-age").value);
-  formData.append("training", document.getElementById("pet-training").value);
+  formData.append("name", document.getElementById("pet-name").value.trim());
+  formData.append("type", document.getElementById("pet-type").value.trim());
+  formData.append("breed", document.getElementById("pet-breed").value.trim());
+  formData.append("age", document.getElementById("pet-age").value.trim());
+  formData.append("training", document.getElementById("pet-training").value.trim());
   formData.append("price", document.getElementById("pet-price").value);
-  formData.append("description", document.getElementById("pet-description").value);
+  formData.append("description", document.getElementById("pet-description").value.trim());
 
   for (const photo of photoInput.files) {
     formData.append("photos", photo);
   }
+
+  const submitButton = petForm.querySelector("button[type=submit]");
+  submitButton.disabled = true;
+  submitButton.textContent = "Uploading photos...";
 
   try {
     const response = await fetch("/api/admin/pets", {
@@ -151,6 +195,9 @@ petForm.addEventListener("submit", async (event) => {
   } catch (error) {
     petMessage.textContent = "Network error. Please try again.";
     petMessage.classList.add("error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Add Pet";
   }
 });
 
@@ -161,22 +208,28 @@ async function loadPets() {
 
     adminPets.innerHTML = "";
 
+    if (!Array.isArray(pets) || pets.length === 0) {
+      adminPets.innerHTML = "<p>No pets have been added yet.</p>";
+      return;
+    }
+
     pets.forEach((pet) => {
-      const firstPhoto = getFirstPhoto(pet.photo);
-      const photoCount = pet.photo.split(",").length;
+      const photos = getPhotoList(pet);
+      const firstPhoto = photos[0] || "";
+      const photoCount = photos.length;
 
       const item = document.createElement("div");
       item.className = "admin-item";
 
       item.innerHTML = `
-        <img src="/${firstPhoto}" alt="${pet.name}">
+        ${firstPhoto ? `<img src="${escapeHtml(getPhotoUrl(firstPhoto))}" alt="${escapeHtml(pet.name)}">` : ""}
         <div>
-          <strong>${pet.name}</strong>
-          <p>${pet.type} • ${pet.breed} • ${pet.age}</p>
+          <strong>${escapeHtml(pet.name)}</strong>
+          <p>${escapeHtml(pet.type)} • ${escapeHtml(pet.breed)} • ${escapeHtml(pet.age)}</p>
           <p>${formatPrice(pet.price_cents)} • ${photoCount} photo${photoCount === 1 ? "" : "s"}</p>
           <p>${pet.available ? "Available" : "Unavailable"}</p>
         </div>
-        <button class="button small danger" data-id="${pet.id}">Remove</button>
+        <button class="button small danger" data-id="${escapeHtml(pet.id)}">Remove</button>
       `;
 
       adminPets.appendChild(item);
@@ -184,11 +237,28 @@ async function loadPets() {
 
     adminPets.querySelectorAll("button").forEach((button) => {
       button.addEventListener("click", async () => {
-        await fetch(`/api/admin/pets/${button.dataset.id}`, {
-          method: "DELETE"
-        });
+        const id = button.dataset.id;
 
-        loadPets();
+        if (!confirm("Remove this pet permanently?")) {
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Removing...";
+
+        try {
+          const response = await fetch(`/api/admin/pets/${id}`, {
+            method: "DELETE"
+          });
+
+          if (!response.ok) {
+            alert("Could not remove this pet.");
+          }
+        } catch (error) {
+          alert("Network error. Please try again.");
+        } finally {
+          loadPets();
+        }
       });
     });
   } catch (error) {
@@ -203,31 +273,33 @@ async function loadBookings() {
 
     adminBookings.innerHTML = "";
 
-    if (bookings.length === 0) {
+    if (!Array.isArray(bookings) || bookings.length === 0) {
       adminBookings.innerHTML = "<p>No bookings yet.</p>";
       return;
     }
 
     bookings.forEach((booking) => {
-      const firstPhoto = getFirstPhoto(booking.photo);
+      const photos = getPhotoList(booking);
+      const firstPhoto = photos[0] || "";
 
       const item = document.createElement("div");
       item.className = "admin-item";
 
       item.innerHTML = `
-        <img src="/${firstPhoto}" alt="${booking.pet_name}">
+        ${firstPhoto ? `<img src="${escapeHtml(getPhotoUrl(firstPhoto))}" alt="${escapeHtml(booking.pet_name)}">` : ""}
         <div>
-          <strong>${booking.pet_name}</strong>
-          <p>Customer: ${booking.customer_name} • ${booking.email} • ${booking.phone}</p>
-          <p>Delivery: ${booking.address}, ${booking.city}, ${booking.state} ${booking.zip}</p>
-          <p>Binance UID: ${booking.customer_binance_uid}</p>
-          <p>Transaction / Order ID: ${booking.binance_tx_id}</p>
+          <strong>${escapeHtml(booking.pet_name)}</strong>
+          <p>Customer: ${escapeHtml(booking.customer_name)} • ${escapeHtml(booking.email)} • ${escapeHtml(booking.phone)}</p>
+          <p>Delivery: ${escapeHtml(booking.address)}, ${escapeHtml(booking.city)}, ${escapeHtml(booking.state)} ${escapeHtml(booking.zip)}</p>
+          <p>Delivery date: ${escapeHtml(booking.delivery_date || "Not provided")}</p>
+          <p>Binance UID: ${escapeHtml(booking.customer_binance_uid)}</p>
+          <p>Transaction / Order ID: ${escapeHtml(booking.binance_tx_id)}</p>
           <p>Amount: ${formatPrice(booking.amount_cents)}</p>
-          <p>Status: <span class="status">${booking.payment_status}</span></p>
+          <p>Status: <span class="status">${escapeHtml(booking.payment_status)}</span></p>
         </div>
         <div class="admin-actions">
-          <button class="button small success" data-action="paid" data-id="${booking.id}">Mark Paid</button>
-          <button class="button small danger" data-action="reject" data-id="${booking.id}">Reject</button>
+          <button class="button small success" data-action="paid" data-id="${escapeHtml(booking.id)}">Mark Paid</button>
+          <button class="button small danger" data-action="reject" data-id="${escapeHtml(booking.id)}">Reject</button>
         </div>
       `;
 
@@ -239,11 +311,28 @@ async function loadBookings() {
         const action = button.dataset.action;
         const id = button.dataset.id;
 
-        await fetch(`/api/admin/bookings/${id}/${action}`, {
-          method: "PATCH"
-        });
+        const isReject = action === "reject";
 
-        loadBookings();
+        if (isReject && !confirm("Reject this booking?")) {
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = isReject ? "Rejecting..." : "Saving...";
+
+        try {
+          const response = await fetch(`/api/admin/bookings/${id}/${action}`, {
+            method: "PATCH"
+          });
+
+          if (!response.ok) {
+            alert("Could not update this booking.");
+          }
+        } catch (error) {
+          alert("Network error. Please try again.");
+        } finally {
+          loadBookings();
+        }
       });
     });
   } catch (error) {

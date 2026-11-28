@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#4b3b2a">
   <title>PetHaven Admin</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -24,10 +26,22 @@
 
       <form id="login-form">
         <label for="admin-email">Admin Email or Username</label>
-        <input type="text" id="admin-email" required>
+        <input
+          type="text"
+          id="admin-email"
+          autocomplete="username"
+          autocapitalize="none"
+          autocorrect="off"
+          required
+        >
 
         <label for="admin-password">Password</label>
-        <input type="password" id="admin-password" required>
+        <input
+          type="password"
+          id="admin-password"
+          autocomplete="current-password"
+          required
+        >
 
         <button type="submit" class="button full-width">Login</button>
 
@@ -57,16 +71,16 @@
           <input type="text" id="pet-breed" required>
 
           <label for="pet-age">Age</label>
-          <input type="text" id="pet-age" required>
+          <input type="text" id="pet-age" placeholder="e.g. 3 months" required>
 
           <label for="pet-training">Training</label>
-          <input type="text" id="pet-training" required>
+          <input type="text" id="pet-training" placeholder="e.g. Basic obedience" required>
 
           <label for="pet-price">Price (USD)</label>
-          <input type="number" id="pet-price" min="0" step="0.01" required>
+          <input type="number" id="pet-price" min="0" step="0.01" inputmode="decimal" required>
 
           <label for="pet-description">Description</label>
-          <textarea id="pet-description" rows="4" required></textarea>
+          <textarea id="pet-description" rows="5" required></textarea>
 
           <label for="pet-photos">Pet Photos</label>
           <input
@@ -79,7 +93,8 @@
           >
 
           <p class="muted">
-            You can select up to 10 photos. Hold `Ctrl` while clicking photos to select more than one.
+            Select up to 10 photos (JPG, PNG, or WebP, max 5 MB each).
+            On a phone, tap the photos to select several. On a computer, hold Ctrl while clicking.
           </p>
 
           <button type="submit" class="button full-width">Add Pet</button>
