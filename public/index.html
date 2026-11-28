@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Browse loving pets, book safely, and track your booking at PetHaven.">
   <title>PetHaven — Adopt a Loving Pet</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -11,61 +13,60 @@
     <div class="container header-inner">
       <a href="/" class="logo">🐾 PetHaven</a>
 
-      <nav>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+
+      <nav id="site-nav" class="site-nav">
         <a href="#pets">Pets</a>
         <a href="#booking">Book</a>
         <a href="/track">Track Booking</a>
-        <a
-          href="https://petstraining.onrender.com"
-          target="_blank"
-          rel="noopener"
-        >
-          Pet Care & Training
-        </a>
-        <a href="/admin">Admin</a>
+        <a href="https://petstraining.onrender.com" target="_blank" rel="noopener">Care &amp; Training</a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <div class="container">
-        <h1>Find a loving pet and book a safe delivery</h1>
+      <div class="container hero-inner">
+        <span class="hero-badge">Safe booking • Trusted delivery</span>
+        <h1>Find a loving pet and bring them home</h1>
         <p>
-          Browse available pets, submit a booking, send your Binance payment, and
-          track your booking using your Booking Reference number.
+          Browse available pets, submit your booking, pay with Binance, and
+          track everything with your Booking Reference number.
         </p>
 
         <div class="hero-buttons">
           <a href="#pets" class="button">Browse Pets</a>
-          <a
-            href="https://petstraining.onrender.com"
-            target="_blank"
-            rel="noopener"
-            class="button outline"
-          >
-            Pet Care & Training
-          </a>
+          <a href="/track" class="button outline">Track Booking</a>
         </div>
+
+        <ul class="hero-points">
+          <li>✅ Photos of every pet</li>
+          <li>✅ Easy mobile booking</li>
+          <li>✅ Track your order</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="pets" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Available Pets</h2>
+          <p>Tap a photo to view it full screen.</p>
+        </div>
+        <div id="pets-grid" class="pets-grid"></div>
       </div>
     </section>
 
     <section id="pet-care" class="section care-section">
       <div class="container care-inner">
         <div>
-          <h2>Pet Care & Training</h2>
+          <h2>Pet Care &amp; Training</h2>
           <p>
-            Give your pet the best start with professional care, training guidance,
-            and helpful resources. Visit our Pet Care & Training website to learn more.
+            Give your pet the best start with training guidance and helpful
+            care resources.
           </p>
-
-          <a
-            href="https://petstraining.onrender.com"
-            target="_blank"
-            rel="noopener"
-            class="button"
-          >
-            Visit Pet Care & Training
+          <a href="https://petstraining.onrender.com" target="_blank" rel="noopener" class="button">
+            Visit Pet Care &amp; Training
           </a>
         </div>
 
@@ -77,16 +78,12 @@
       </div>
     </section>
 
-    <section id="pets" class="section">
-      <div class="container">
-        <h2>Available Pets</h2>
-        <div id="pets-grid" class="pets-grid"></div>
-      </div>
-    </section>
-
     <section id="booking" class="section booking-section">
       <div class="container">
-        <h2>Book a Pet</h2>
+        <div class="section-head">
+          <h2>Book a Pet</h2>
+          <p>Choose a pet above, then complete this form.</p>
+        </div>
 
         <div class="payment-guide">
           <h3>How to Pay with Binance</h3>
@@ -95,9 +92,9 @@
             <li>After submitting, save your <strong>Booking Reference number</strong>.</li>
             <li>Open Binance and send the exact pet price to the official PetHaven Binance UID below.</li>
             <li>Copy your Binance <strong>Transaction ID</strong> or <strong>Order ID</strong>.</li>
-            <li>Enter your Binance UID and Transaction/Order ID in the booking form before submitting.</li>
+            <li>Enter your Binance UID and Transaction/Order ID in the form before submitting.</li>
             <li>Wait for PetHaven to manually verify your payment.</li>
-            <li>Track your booking anytime using your Booking Reference number.</li>
+            <li>Track your booking anytime with your Booking Reference number.</li>
           </ol>
 
           <p class="payment-detail">
@@ -116,29 +113,29 @@
           <input type="text" id="pet-name" readonly placeholder="Choose a pet above">
 
           <label for="customer-name">Full Name</label>
-          <input type="text" id="customer-name" name="customerName" required>
+          <input type="text" id="customer-name" name="customerName" autocomplete="name" required>
 
           <label for="email">Email</label>
-          <input type="email" id="email" name="email" required>
+          <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required>
 
           <label for="phone">Phone Number</label>
-          <input type="tel" id="phone" name="phone" required>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" required>
 
           <label for="address">Delivery Address</label>
-          <input type="text" id="address" name="address" required>
+          <input type="text" id="address" name="address" autocomplete="street-address" required>
 
           <div class="form-row">
             <div>
               <label for="city">City</label>
-              <input type="text" id="city" name="city" required>
+              <input type="text" id="city" name="city" autocomplete="address-level2" required>
             </div>
             <div>
               <label for="state">State</label>
-              <input type="text" id="state" name="state" required>
+              <input type="text" id="state" name="state" autocomplete="address-level1" required>
             </div>
             <div>
               <label for="zip">ZIP Code</label>
-              <input type="text" id="zip" name="zip" required>
+              <input type="text" id="zip" name="zip" autocomplete="postal-code" required>
             </div>
           </div>
 
@@ -146,7 +143,7 @@
           <input type="date" id="delivery-date" name="deliveryDate" required>
 
           <label for="customer-binance-uid">Your Binance UID</label>
-          <input type="text" id="customer-binance-uid" name="customerBinanceUid" required>
+          <input type="text" id="customer-binance-uid" name="customerBinanceUid" inputmode="numeric" required>
 
           <label for="binance-tx-id">Binance Transaction / Order ID</label>
           <input type="text" id="binance-tx-id" name="binanceTxId" required>
@@ -157,7 +154,7 @@
         </form>
 
         <div id="booking-success" class="booking-success hidden">
-          <h3>Booking Submitted</h3>
+          <h3>🎉 Booking Submitted</h3>
           <p>Your Booking Reference number is:</p>
           <p id="booking-reference" class="booking-reference"></p>
 
@@ -169,7 +166,7 @@
 
           <p>
             After sending payment, your booking will be marked as
-            <strong>Pending Verification</strong>. PetHaven will manually confirm the payment.
+            <strong>Pending Verification</strong>. PetHaven will confirm the payment manually.
           </p>
 
           <a href="/track" class="button">Track My Booking</a>
@@ -181,19 +178,38 @@
   <footer class="site-footer">
     <div class="container">
       <p>© PetHaven. All pets deserve a loving home.</p>
-      <p>
+      <p class="footer-links">
         <a href="/track">Track Booking</a>
-        <a
-          href="https://petstraining.onrender.com"
-          target="_blank"
-          rel="noopener"
-        >
-          Pet Care & Training
-        </a>
+        <a href="https://petstraining.onrender.com" target="_blank" rel="noopener">Care &amp; Training</a>
       </p>
     </div>
   </footer>
 
+  <a href="#booking" class="sticky-book">Book a Pet</a>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById("menu-toggle");
+      var nav = document.getElementById("site-nav");
+
+      toggle.addEventListener("click", function () {
+        var open = nav.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+
+      nav.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+          nav.classList.remove("open");
+          toggle.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      var date = document.getElementById("delivery-date");
+      if (date) {
+        date.min = new Date().toISOString().split("T")[0];
+      }
+    })();
+  </script>
   <script src="/app.js"></script>
 </body>
 </html>
