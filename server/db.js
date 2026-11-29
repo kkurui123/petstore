@@ -2,19 +2,24 @@ import pg from "pg";
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 
+
 dotenv.config();
 
+
 const { Pool } = pg;
+
 
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
 
+
 export async function query(text, params = []) {
   const result = await pool.query(text, params);
   return result.rows;
 }
+
 
 export async function initDb() {
   try {
@@ -34,6 +39,7 @@ export async function initDb() {
       )
     `);
 
+
     await pool.query(`
       CREATE TABLE IF NOT EXISTS bookings (
         id SERIAL PRIMARY KEY,
@@ -49,13 +55,15 @@ export async function initDb() {
         payment_method TEXT NOT NULL,
         amount_cents INTEGER NOT NULL,
         payment_status TEXT DEFAULT 'pending_verification',
-        binance_uid TEXT NOT NULL,
-        customer_binance_uid TEXT NOT NULL,
-        binance_tx_id TEXT NOT NULL,
+        binance_uid TEXT,
+        customer_binance_uid TEXT,
+        binance_tx_id TEXT,
+        payment_proof_url TEXT,
         admin_note TEXT,
         created_at TIMESTAMPTZ DEFAULT NOW()
       )
     `);
+
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS admins (
@@ -65,8 +73,34 @@ export async function initDb() {
       )
     `);
 
+
+    await pool.query(`
+      ALTER TABLE bookings
+      ALTER COLUMN binance_uid DROP NOT NULL
+    `);
+
+
+    await pool.query(`
+      ALTER TABLE bookings
+      ALTER COLUMN customer_binance_uid DROP NOT NULL
+    `);
+
+
+    await pool.query(`
+      ALTER TABLE bookings
+      ALTER COLUMN binance_tx_id DROP NOT NULL
+    `);
+
+
+    await pool.query(`
+      ALTER TABLE bookings
+      ADD COLUMN IF NOT EXISTS payment_proof_url TEXT
+    `);
+
+
     const adminLogin = process.env.ADMIN_EMAIL || process.env.ADMIN_USERNAME;
     const adminPassword = process.env.ADMIN_PASSWORD;
+
 
     if (adminLogin && adminPassword) {
       const hash = await bcrypt.hash(adminPassword, 10);
@@ -77,6 +111,7 @@ export async function initDb() {
         [adminLogin, hash]
       );
     }
+
 
     console.log("Neon Postgres database ready");
   } catch (error) {

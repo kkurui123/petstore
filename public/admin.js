@@ -18,12 +18,12 @@ function formatPrice(cents) {
   return `$${amount.toFixed(2)}`;
 }
 
-function getPhotoField(pet) {
-  return pet.photos || pet.photo || "";
+function getPhotoField(item) {
+  return item.photos || item.photo || "";
 }
 
-function getPhotoList(pet) {
-  const raw = getPhotoField(pet);
+function getPhotoList(item) {
+  const raw = getPhotoField(item);
 
   if (Array.isArray(raw)) {
     return raw.filter(Boolean);
@@ -280,22 +280,31 @@ async function loadBookings() {
 
     bookings.forEach((booking) => {
       const photos = getPhotoList(booking);
-      const firstPhoto = photos[0] || "";
+      const petPhoto = photos[0] || "";
+      const proofPhoto = booking.payment_proof_url || "";
 
       const item = document.createElement("div");
       item.className = "admin-item";
 
       item.innerHTML = `
-        ${firstPhoto ? `<img src="${escapeHtml(getPhotoUrl(firstPhoto))}" alt="${escapeHtml(booking.pet_name)}">` : ""}
+        ${petPhoto ? `<img src="${escapeHtml(getPhotoUrl(petPhoto))}" alt="${escapeHtml(booking.pet_name)}">` : ""}
         <div>
           <strong>${escapeHtml(booking.pet_name)}</strong>
           <p>Customer: ${escapeHtml(booking.customer_name)} • ${escapeHtml(booking.email)} • ${escapeHtml(booking.phone)}</p>
           <p>Delivery: ${escapeHtml(booking.address)}, ${escapeHtml(booking.city)}, ${escapeHtml(booking.state)} ${escapeHtml(booking.zip)}</p>
           <p>Delivery date: ${escapeHtml(booking.delivery_date || "Not provided")}</p>
-          <p>Binance UID: ${escapeHtml(booking.customer_binance_uid)}</p>
-          <p>Transaction / Order ID: ${escapeHtml(booking.binance_tx_id)}</p>
+          <p>Payment method: ${escapeHtml(booking.payment_method || "Bitcoin")}</p>
           <p>Amount: ${formatPrice(booking.amount_cents)}</p>
           <p>Status: <span class="status">${escapeHtml(booking.payment_status)}</span></p>
+
+          ${
+            proofPhoto
+              ? `<p><strong>Payment proof:</strong></p>
+                 <a href="${escapeHtml(proofPhoto)}" target="_blank" rel="noopener">
+                   <img class="proof-photo" src="${escapeHtml(proofPhoto)}" alt="Payment proof">
+                 </a>`
+              : "<p>No payment proof uploaded.</p>"
+          }
         </div>
         <div class="admin-actions">
           <button class="button small success" data-action="paid" data-id="${escapeHtml(booking.id)}">Mark Paid</button>
@@ -310,7 +319,6 @@ async function loadBookings() {
       button.addEventListener("click", async () => {
         const action = button.dataset.action;
         const id = button.dataset.id;
-
         const isReject = action === "reject";
 
         if (isReject && !confirm("Reject this booking?")) {

@@ -5,7 +5,9 @@ import { v2 as cloudinary } from "cloudinary";
 import { query } from "../db.js";
 import { requireAdmin } from "../middleware/auth.js";
 
+
 const router = express.Router();
+
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -17,6 +19,7 @@ const upload = multer({
     callback(null, /^image\/(jpeg|png|webp)$/.test(file.mimetype));
   }
 });
+
 
 function uploadToCloudinary(buffer) {
   return new Promise((resolve, reject) => {
@@ -31,10 +34,12 @@ function uploadToCloudinary(buffer) {
   });
 }
 
+
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
     const loginValue = email ? String(email).trim() : "";
+
 
     if (!loginValue || !password) {
       return res.status(400).json({
@@ -42,10 +47,12 @@ router.post("/login", async (req, res) => {
       });
     }
 
+
     const admins = await query("SELECT * FROM admins WHERE email = $1", [
       loginValue
     ]);
     const admin = admins[0];
+
 
     if (!admin || !bcrypt.compareSync(password, admin.password_hash)) {
       return res.status(401).json({
@@ -53,7 +60,9 @@ router.post("/login", async (req, res) => {
       });
     }
 
+
     req.session.adminId = admin.id;
+
 
     res.json({ ok: true });
   } catch (error) {
@@ -62,11 +71,13 @@ router.post("/login", async (req, res) => {
   }
 });
 
+
 router.post("/logout", (req, res) => {
   req.session.destroy(() => {
     res.json({ ok: true });
   });
 });
+
 
 router.get("/pets", requireAdmin, async (req, res) => {
   try {
@@ -78,6 +89,7 @@ router.get("/pets", requireAdmin, async (req, res) => {
   }
 });
 
+
 router.post(
   "/pets",
   requireAdmin,
@@ -86,11 +98,13 @@ router.post(
     try {
       const { name, type, breed, age, training, price, description } = req.body;
 
+
       if (!req.files || req.files.length === 0) {
         return res.status(400).json({
           error: "At least one pet photo is required."
         });
       }
+
 
       if (!name || !type || !breed || !age || !training || !price || !description) {
         return res.status(400).json({
@@ -98,22 +112,27 @@ router.post(
         });
       }
 
+
       if (!process.env.CLOUDINARY_URL) {
         return res.status(500).json({
           error: "Photo storage is not configured."
         });
       }
 
+
       const priceCents = Math.round(Number(price) * 100);
+
 
       if (!Number.isFinite(priceCents) || priceCents < 0) {
         return res.status(400).json({ error: "Price is not valid." });
       }
 
+
       const uploads = await Promise.all(
         req.files.map((file) => uploadToCloudinary(file.buffer))
       );
       const photo = uploads.map((item) => item.secure_url).join(",");
+
 
       const rows = await query(
         `INSERT INTO pets
@@ -123,6 +142,7 @@ router.post(
         [name, type, breed, age, training, priceCents, description, photo]
       );
 
+
       res.json({ ok: true, id: rows[0].id });
     } catch (error) {
       console.error("Add pet error:", error.message);
@@ -131,15 +151,19 @@ router.post(
   }
 );
 
+
 router.delete("/pets/:id", requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
+
 
     if (!Number.isInteger(id)) {
       return res.status(400).json({ error: "Invalid pet ID." });
     }
 
+
     await query("UPDATE pets SET available = 0 WHERE id = $1", [id]);
+
 
     res.json({ ok: true });
   } catch (error) {
@@ -147,6 +171,7 @@ router.delete("/pets/:id", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Could not remove pet." });
   }
 });
+
 
 router.get("/bookings", requireAdmin, async (req, res) => {
   try {
@@ -161,6 +186,7 @@ router.get("/bookings", requireAdmin, async (req, res) => {
       ORDER BY b.created_at DESC
     `);
 
+
     res.json(bookings);
   } catch (error) {
     console.error("Admin load bookings error:", error.message);
@@ -168,18 +194,22 @@ router.get("/bookings", requireAdmin, async (req, res) => {
   }
 });
 
+
 router.patch("/bookings/:id/paid", requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
+
 
     if (!Number.isInteger(id)) {
       return res.status(400).json({ error: "Invalid booking ID." });
     }
 
+
     await query(
       "UPDATE bookings SET payment_status = 'paid' WHERE id = $1",
       [id]
     );
+
 
     res.json({ ok: true });
   } catch (error) {
@@ -188,18 +218,22 @@ router.patch("/bookings/:id/paid", requireAdmin, async (req, res) => {
   }
 });
 
+
 router.patch("/bookings/:id/reject", requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
+
 
     if (!Number.isInteger(id)) {
       return res.status(400).json({ error: "Invalid booking ID." });
     }
 
+
     await query(
       "UPDATE bookings SET payment_status = 'payment_not_found' WHERE id = $1",
       [id]
     );
+
 
     res.json({ ok: true });
   } catch (error) {
@@ -207,5 +241,6 @@ router.patch("/bookings/:id/reject", requireAdmin, async (req, res) => {
     res.status(500).json({ error: "Could not update booking." });
   }
 });
+
 
 export default router;
