@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f766e">
   <title>Track Booking — PetHaven</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -10,10 +11,10 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="logo">🐾 PetHaven</a>
+
       <nav>
         <a href="/">Home</a>
         <a href="/#booking">Book a Pet</a>
-        <a href="/admin">Admin</a>
       </nav>
     </div>
   </header>
@@ -21,7 +22,9 @@
   <main class="container">
     <section class="track-section">
       <h1>Track Your Booking</h1>
-      <p class="muted">Enter the Booking Reference number you received after submitting your booking.</p>
+      <p class="muted">
+        Enter the Booking Reference number you received after submitting your booking.
+      </p>
 
       <form id="track-form" class="track-form">
         <label for="booking-reference-input">Booking Reference Number</label>
@@ -55,13 +58,29 @@
         </div>
 
         <div class="payment-guide">
-          <h3>Binance Payment Instructions</h3>
-          <p>Send the exact amount shown above to the official PetHaven Binance UID:</p>
+          <h3>Bitcoin Payment Instructions</h3>
+          <p>Send the exact amount shown above to the official PetHaven BTC address:</p>
+
           <p class="payment-detail">
-            Official PetHaven Binance UID: <strong>1274520268</strong>
+            Official PetHaven BTC Address:<br>
+            <strong id="btc-address">Loading BTC address...</strong>
           </p>
 
-          <p>After sending payment, your booking will remain <strong>Pending Verification</strong> until PetHaven manually confirms it.</p>
+          <button type="button" class="button small" id="copy-btc">Copy BTC Address</button>
+
+          <p>
+            After sending payment, upload your payment proof on the booking page.
+            Your booking will remain <strong>Pending Verification</strong> until PetHaven manually confirms it.
+          </p>
+        </div>
+
+        <div id="proof-section" class="payment-guide hidden">
+          <h3>Your Payment Proof</h3>
+          <p>This is the payment proof you uploaded with your booking.</p>
+
+          <a id="proof-link" href="#" target="_blank" rel="noopener">
+            <img id="result-proof" class="proof-photo" alt="Payment proof">
+          </a>
         </div>
       </div>
     </section>
@@ -73,6 +92,53 @@
     </div>
   </footer>
 
+  <script>
+    (function () {
+      var btcAddress = "";
+
+      function setBtcAddress(address) {
+        btcAddress = address || "";
+
+        var box = document.getElementById("btc-address");
+
+        if (box) {
+          box.textContent = btcAddress || "BTC address is not available.";
+        }
+      }
+
+      fetch("/api/payment-info")
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (data) {
+          setBtcAddress(data.btcAddress);
+        })
+        .catch(function () {
+          setBtcAddress("");
+        });
+
+      var copyButton = document.getElementById("copy-btc");
+
+      copyButton.addEventListener("click", function () {
+        if (!btcAddress) {
+          alert("BTC address is not available.");
+          return;
+        }
+
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(btcAddress).then(function () {
+            copyButton.textContent = "Copied!";
+
+            setTimeout(function () {
+              copyButton.textContent = "Copy BTC Address";
+            }, 2000);
+          });
+        } else {
+          alert(btcAddress);
+        }
+      });
+    })();
+  </script>
   <script src="/track.js"></script>
 </body>
 </html>
