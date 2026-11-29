@@ -30,7 +30,7 @@
         <span class="hero-badge">Safe booking • Trusted delivery</span>
         <h1>Find a loving pet and bring them home</h1>
         <p>
-          Browse available pets, submit your booking, pay with Binance, and
+          Browse available pets, submit your booking, pay with Bitcoin, and
           track everything with your Booking Reference number.
         </p>
 
@@ -86,27 +86,30 @@
         </div>
 
         <div class="payment-guide">
-          <h3>How to Pay with Binance</h3>
+          <h3>How to Pay with Bitcoin</h3>
           <ol>
             <li>Choose a pet and complete the booking form below.</li>
             <li>After submitting, save your <strong>Booking Reference number</strong>.</li>
-            <li>Open Binance and send the exact pet price to the official PetHaven Binance UID below.</li>
-            <li>Copy your Binance <strong>Transaction ID</strong> or <strong>Order ID</strong>.</li>
-            <li>Enter your Binance UID and Transaction/Order ID in the form before submitting.</li>
+            <li>Open your Bitcoin wallet and send the exact pet price to the official PetHaven BTC address below.</li>
+            <li>Take a screenshot or photo of your successful Bitcoin payment.</li>
+            <li>Upload the payment proof photo in the booking form.</li>
             <li>Wait for PetHaven to manually verify your payment.</li>
             <li>Track your booking anytime with your Booking Reference number.</li>
           </ol>
 
           <p class="payment-detail">
-            Official PetHaven Binance UID: <strong>1274520268</strong>
+            Official PetHaven BTC Address:<br>
+            <strong id="btc-address">Loading BTC address...</strong>
           </p>
 
+          <button type="button" class="button small" id="copy-btc">Copy BTC Address</button>
+
           <p class="muted">
-            Payment verification is manual. Send payment only to the official PetHaven Binance UID above.
+            Payment verification is manual. Send payment only to the official PetHaven BTC address above.
           </p>
         </div>
 
-        <form id="booking-form" class="booking-form">
+        <form id="booking-form" class="booking-form" enctype="multipart/form-data">
           <input type="hidden" id="pet-id" name="petId" required>
 
           <label for="pet-name">Selected Pet</label>
@@ -142,11 +145,19 @@
           <label for="delivery-date">Preferred Delivery Date</label>
           <input type="date" id="delivery-date" name="deliveryDate" required>
 
-          <label for="customer-binance-uid">Your Binance UID</label>
-          <input type="text" id="customer-binance-uid" name="customerBinanceUid" inputmode="numeric" required>
+          <label for="payment-proof">Upload Payment Proof</label>
+          <input
+            type="file"
+            id="payment-proof"
+            name="paymentProof"
+            accept="image/jpeg,image/png,image/webp"
+            required
+          >
 
-          <label for="binance-tx-id">Binance Transaction / Order ID</label>
-          <input type="text" id="binance-tx-id" name="binanceTxId" required>
+          <p class="muted">
+            Upload a clear screenshot or photo showing your Bitcoin payment was sent.
+            Accepted files: JPG, PNG, or WebP. Maximum size: 5 MB.
+          </p>
 
           <button type="submit" class="button full-width">Submit Booking</button>
 
@@ -158,15 +169,19 @@
           <p>Your Booking Reference number is:</p>
           <p id="booking-reference" class="booking-reference"></p>
 
-          <h3>Send Your Binance Payment</h3>
-          <p>Send the exact amount to this official PetHaven Binance UID:</p>
+          <h3>Send Your Bitcoin Payment</h3>
+          <p>Send the exact amount to this official PetHaven BTC address:</p>
           <p class="payment-detail">
-            Official PetHaven Binance UID: <strong>1274520268</strong>
+            Official PetHaven BTC Address:<br>
+            <strong id="btc-address-success">Loading BTC address...</strong>
           </p>
 
+          <button type="button" class="button small" id="copy-btc-success">Copy BTC Address</button>
+
           <p>
-            After sending payment, your booking will be marked as
-            <strong>Pending Verification</strong>. PetHaven will confirm the payment manually.
+            After sending payment, upload your payment proof and submit the booking.
+            Your booking will be marked as <strong>Pending Verification</strong>.
+            PetHaven will confirm the payment manually.
           </p>
 
           <a href="/track" class="button">Track My Booking</a>
@@ -208,6 +223,63 @@
       if (date) {
         date.min = new Date().toISOString().split("T")[0];
       }
+
+      var btcAddress = "";
+
+      function setBtcAddress(address) {
+        btcAddress = address || "";
+
+        var boxes = [
+          document.getElementById("btc-address"),
+          document.getElementById("btc-address-success")
+        ];
+
+        boxes.forEach(function (box) {
+          if (box) {
+            box.textContent = btcAddress || "BTC address is not available.";
+          }
+        });
+      }
+
+      fetch("/api/payment-info")
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (data) {
+          setBtcAddress(data.btcAddress);
+        })
+        .catch(function () {
+          setBtcAddress("");
+        });
+
+      function copyAddress(buttonId) {
+        var button = document.getElementById(buttonId);
+
+        if (!button) {
+          return;
+        }
+
+        button.addEventListener("click", function () {
+          if (!btcAddress) {
+            alert("BTC address is not available.");
+            return;
+          }
+
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(btcAddress).then(function () {
+              button.textContent = "Copied!";
+              setTimeout(function () {
+                button.textContent = "Copy BTC Address";
+              }, 2000);
+            });
+          } else {
+            alert(btcAddress);
+          }
+        });
+      }
+
+      copyAddress("copy-btc");
+      copyAddress("copy-btc-success");
     })();
   </script>
   <script src="/app.js"></script>

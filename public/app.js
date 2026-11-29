@@ -32,6 +32,7 @@ function photoUrl(photo) {
   if (/^https?:\/\//i.test(photo)) {
     return photo;
   }
+
   return `/${photo.replace(/^\/+/, "")}`;
 }
 
@@ -196,16 +197,24 @@ bookingForm.addEventListener("submit", async (event) => {
   bookingMessage.textContent = "";
   bookingMessage.className = "message";
 
+  const proofInput = document.getElementById("payment-proof");
+
+  if (!proofInput.files || proofInput.files.length === 0) {
+    bookingMessage.textContent = "Please upload your Bitcoin payment proof.";
+    bookingMessage.classList.add("error");
+    return;
+  }
+
   const formData = new FormData(bookingForm);
-  const data = Object.fromEntries(formData.entries());
+
+  const submitButton = bookingForm.querySelector("button[type=submit]");
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting booking...";
 
   try {
     const response = await fetch("/api/bookings", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(data)
+      body: formData
     });
 
     const result = await response.json();
@@ -216,7 +225,7 @@ bookingForm.addEventListener("submit", async (event) => {
       return;
     }
 
-    bookingMessage.textContent = result.message;
+    bookingMessage.textContent = result.message || "Booking submitted successfully.";
     bookingMessage.classList.add("success");
 
     bookingReference.textContent = `Booking #${result.bookingId}`;
@@ -232,6 +241,9 @@ bookingForm.addEventListener("submit", async (event) => {
   } catch (error) {
     bookingMessage.textContent = "Network error. Please try again.";
     bookingMessage.classList.add("error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Submit Booking";
   }
 });
 
